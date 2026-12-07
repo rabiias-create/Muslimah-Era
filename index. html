@@ -1,0 +1,373 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muslimah Era — Barakah Productivity & Intentional Living</title>
+  <!-- Google Fonts: Playfair Display & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F7F3EE',
+            ink: '#2B2927',
+            clay: '#C89D92',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Lora"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F3EE;
+      color: #2B2927;
+      font-family: 'Lora', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F3EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C89D92;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-ink selection:bg-clay/30 selection:text-ink overflow-x-hidden">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-6 right-6 left-6 sm:left-auto z-50 hidden max-w-sm rounded-2xl bg-ink px-5 py-4 text-alabaster shadow-xl border border-clay/30 transition-all duration-300">
+    <div class="flex items-start gap-3">
+      <span class="mt-1.5 h-2 w-2 rounded-full bg-clay shrink-0"></span>
+      <p id="toast-message" class="text-sm leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- Private Creator Passkey Prompt Modal (Hidden from Public Visitors) -->
+  <div id="creator-auth-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-alabaster border border-ink/20 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-clay font-semibold">Private Access</span>
+          <h3 class="font-editorial text-xl font-bold text-ink mt-1">Creator Studio</h3>
+        </div>
+        <button type="button" onclick="closeCreatorAuthModal()" class="rounded-full p-2 text-ink/60 hover:text-ink hover:bg-ink/5 cursor-pointer" aria-label="Close">
+          ✕
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-ink/75 leading-relaxed mb-5">
+        Enter your private creator passkey to upload downloaded Substack PDFs or publish a new Sunday Letter issue.
+      </p>
+      <form id="creator-auth-form" onsubmit="handleCreatorAuth(event)" class="space-y-4">
+        <div>
+          <label for="creator-passkey-input" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Passkey</label>
+          <input
+            type="password"
+            id="creator-passkey-input"
+            required
+            placeholder="Enter creator passkey..."
+            class="w-full rounded-2xl bg-white border border-ink/20 px-4 py-3 text-sm text-ink focus:outline-none focus:border-ink"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-1">
+          <button type="button" onclick="closeCreatorAuthModal()" class="rounded-full border border-ink/20 px-5 py-2.5 text-xs font-medium text-ink hover:bg-ink/5 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="rounded-full bg-ink px-6 py-2.5 text-xs font-medium text-alabaster hover:bg-ink/90 cursor-pointer">
+            Unlock Studio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Private Creator Studio Modal (Visible Only After Unlocking) -->
+  <div id="creator-studio-modal" class="fixed inset-0 z-50 hidden bg-ink/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-alabaster border border-ink/20 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-ink/10 flex items-center justify-between bg-alabaster">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-clay font-semibold">Owner Only · Hidden From Visitors</span>
+          <h3 class="font-editorial text-lg sm:text-xl font-bold text-ink">Publish Sunday Letter &amp; Substack PDFs</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="lockCreatorMode()" class="rounded-full border border-ink/20 px-3.5 py-1.5 text-xs text-ink/75 hover:text-ink hover:bg-ink/5 cursor-pointer">
+            Lock
+          </button>
+          <button type="button" onclick="closeCreatorStudioModal()" class="rounded-full p-2 text-ink/60 hover:text-ink hover:bg-ink/5 cursor-pointer" aria-label="Close">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 space-y-6">
+        <form id="creator-publish-form" onsubmit="handlePublishNewsletter(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="letter-pillar" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Pillar</label>
+              <select id="letter-pillar" class="w-full rounded-2xl bg-white border border-ink/20 px-4 py-3 text-sm text-ink focus:outline-none focus:border-ink">
+                <option value="Barakah-Based Productivity">Barakah-Based Productivity</option>
+                <option value="The Mindful Muslimah">The Mindful Muslimah</option>
+                <option value="Intentional Habits & Discipline">Intentional Habits &amp; Discipline</option>
+              </select>
+            </div>
+            <div>
+              <label for="letter-date" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Sunday Date</label>
+              <input type="text" id="letter-date" placeholder="e.g. Sunday · December 13, 2026" class="w-full rounded-2xl bg-white border border-ink/20 px-4 py-3 text-sm text-ink focus:outline-none focus:border-ink" />
+            </div>
+          </div>
+
+          <div>
+            <label for="letter-title" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Newsletter Title</label>
+            <input type="text" id="letter-title" required placeholder="e.g. Fewer tasks, clearer niyyah" class="w-full rounded-2xl bg-white border border-ink/20 px-4 py-3 text-sm text-ink focus:outline-none focus:border-ink" />
+          </div>
+
+          <div>
+            <label for="letter-pdf-upload" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Upload Downloaded Substack PDF (Optional)</label>
+            <input
+              type="file"
+              id="letter-pdf-upload"
+              accept="application/pdf,.pdf"
+              onchange="handleSubstackPdfSelected(event)"
+              class="w-full rounded-2xl bg-white border border-ink/20 px-4 py-2.5 text-xs text-ink file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-xs file:font-medium file:text-alabaster hover:file:bg-ink/90 cursor-pointer"
+            />
+            <p id="letter-pdf-status" class="text-[11px] text-ink/60 mt-1.5">
+              Attach a PDF exported from Substack—readers will be able to open or download it directly on the published letter.
+            </p>
+          </div>
+
+          <div>
+            <label for="letter-body" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Essay / Newsletter Text (Optional if attaching PDF)</label>
+            <textarea
+              id="letter-body"
+              rows="6"
+              placeholder="Paste or write your Sunday Letter here (separate paragraphs with a blank line)..."
+              class="w-full rounded-2xl bg-white border border-ink/20 px-4 py-3 text-sm text-ink leading-relaxed focus:outline-none focus:border-ink"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <span class="text-[11px] text-ink/55">Published letters appear in the public Sunday Letter reader on this browser.</span>
+            <button type="submit" class="rounded-full bg-ink px-6 py-3 text-xs font-medium text-alabaster hover:bg-ink/90 transition-all cursor-pointer">
+              Publish to Sunday Letter
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 bg-alabaster/90 backdrop-blur-md border-b border-ink/10">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+      <a href="#top" class="flex flex-col group">
+        <span class="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-ink">Muslimah Era</span>
+        <span class="text-[10px] uppercase tracking-[0.22em] text-ink/60 group-hover:text-clay transition-colors">Barakah Productivity</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm text-ink/80">
+        <a href="#free-library" class="hover:text-ink transition-colors">Free Library</a>
+        <a href="#pillars" class="hover:text-ink transition-colors">Philosophy</a>
+        <a href="#newsletter" class="hover:text-ink transition-colors">Sunday Letter</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="#free-library" class="rounded-full bg-ink px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-medium text-alabaster hover:bg-ink/90 transition-all shadow-sm">
+          Free 2027 Tracker
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main id="top">
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <div class="max-w-3xl">
+        <p class="text-xs uppercase tracking-[0.24em] text-ink/60 mb-6">
+          Independent Editorial Publication &amp; Studio
+        </p>
+        <h1 class="font-editorial text-4xl sm:text-6xl font-bold leading-[1.12] tracking-tight text-ink mb-7">
+          Sincerity over <span class="italic text-clay">perfection</span>, always.
+        </h1>
+        <p class="text-base sm:text-lg text-ink/80 leading-relaxed max-w-2xl mb-10">
+          Helping overwhelmed Muslimah students and young women replace hustle-culture burnout with calm, prayer-anchored routines, gentle discipline, and spiritual clarity (<em class="font-serif">ihsan</em>).
+        </p>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <a href="#free-library" class="inline-flex justify-center items-center rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-alabaster hover:bg-ink/90 transition-all">
+            Download 2027 Salah Tracker (Free)
+          </a>
+          <a href="#newsletter" class="inline-flex justify-center items-center rounded-full border border-ink/25 px-7 py-3.5 text-sm font-medium text-ink hover:border-ink hover:bg-ink/5 transition-all">
+            Read The Sunday Letter
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Resources Library (Flagship 2027 Salah Tracker) -->
+    <section id="free-library" class="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-ink/10">
+      <div class="mb-12">
+        <span class="text-xs uppercase tracking-[0.22em] text-clay font-medium">Free Editorial Resource</span>
+        <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-ink mt-2">
+          The Free Library
+        </h2>
+        <p class="text-sm sm:text-base text-ink/75 mt-2 max-w-xl leading-relaxed">
+          Thoughtfully designed printables created to support your prayer, focus, and daily barakah—completely free for every Muslimah.
+        </p>
+      </div>
+
+      <!-- Featured Tool Card: 2027 Daily Salah & Niyyah Tracker -->
+      <div class="rounded-3xl bg-white/75 border border-ink/12 p-6 sm:p-10 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <!-- Minimalist Cover Preview Mockup -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-[290px] aspect-[3/4] rounded-2xl bg-alabaster border border-ink/15 shadow-md p-7 flex flex-col justify-between text-center relative overflow-hidden">
+              <div class="pt-2">
+                <p class="text-[9px] uppercase tracking-[0.28em] text-ink/60">MUSLIMAH ERA</p>
+              </div>
+              <div class="my-auto py-3">
+                <svg class="w-6 h-10 mx-auto mb-3" viewBox="0 0 24 40" fill="none">
+                  <circle cx="12" cy="5" r="2.8" fill="#C89D92" />
+                  <line x1="12" y1="10" x2="12" y2="34" stroke="#2B2927" stroke-width="1.3" stroke-linecap="round" />
+                  <line x1="12" y1="22" x2="6.5" y2="16.5" stroke="#2B2927" stroke-width="1.3" stroke-linecap="round" />
+                  <line x1="12" y1="18" x2="17.5" y2="12.5" stroke="#2B2927" stroke-width="1.3" stroke-linecap="round" />
+                </svg>
+                <p class="text-[11px] font-medium tracking-[0.18em] text-clay mb-2">2027</p>
+                <h3 class="font-editorial text-2xl font-bold text-ink leading-snug">
+                  Daily Salah &amp; Niyyah
+                </h3>
+                <div class="w-9 h-[1px] bg-clay mx-auto my-3.5"></div>
+                <p class="text-[11px] text-ink/70 leading-relaxed px-2">
+                  Five daily prayers and a quiet space for intention.
+                </p>
+              </div>
+              <div class="pb-1">
+                <p class="font-editorial italic text-xs text-ink/75">Muslimah Era</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resource Details & Actions -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full bg-clay/20 px-3.5 py-1 text-xs font-medium text-ink">
+              <span>100% Free Printable PDF</span>
+              <span>·</span>
+              <span>13-Page 2027 Edition</span>
+            </div>
+
+            <h3 class="font-editorial text-2xl sm:text-3xl font-bold text-ink leading-tight">
+              2027 Daily Salah &amp; <span class="italic text-clay">Niyyah</span> Tracker
+            </h3>
+
+            <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
+              Designed with zero visual clutter so your focus stays on presence. Includes your minimalist Warm Alabaster cover page and clean 12-month tracking sheets featuring checkboxes for <strong>Fajr, Dhuhr, Asr, Maghrib, and Isha</strong> alongside an open daily space for your <strong>Niyyah</strong>.
+            </p>
+
+            <ul class="space-y-2.5 text-sm text-ink/80">
+              <li class="flex items-center gap-2.5">
+                <span class="h-1.5 w-1.5 rounded-full bg-clay"></span>
+                <span>Full 12-month 2027 calendar (January – December)</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="h-1.5 w-1.5 rounded-full bg-clay"></span>
+                <span>Distraction-free checkboxes for all 5 daily prayers</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="h-1.5 w-1.5 rounded-full bg-clay"></span>
+                <span>Dedicated clean space each day to anchor your Niyyah</span>
+              </li>
+            </ul>
+
+            <!-- Action Buttons (Uses direct PDF file link + instant generator fallback) -->
+            <div class="pt-2 flex flex-col sm:flex-row gap-3.5">
+              <a
+                href="Muslimah-Era-2027-Salah-Tracker.pdf"
+                download="Muslimah-Era-2027-Salah-Tracker.pdf"
+                onclick="handlePdfDownloadClick(event)"
+                class="inline-flex justify-center items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-alabaster hover:bg-ink/90 transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                </svg>
+                <span>Download 2027 PDF Free</span>
+              </a>
+              <button
+                type="button"
+                onclick="openTrackerModal()"
+                class="inline-flex justify-center items-center gap-2 rounded-full border border-ink/25 px-6 py-3.5 text-sm font-medium text-ink hover:bg-ink/5 transition-all cursor-pointer"
+              >
+                <span>Try Interactive Preview</span>
+              </button>
+            </div>
+            <p class="text-xs text-ink/55">
+              Instant download — no account or payment required. Share freely with sisters.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand Philosophy & 3 Core Pillars -->
+    <section id="pillars" class="max-w-5xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+      <div class="max-w-2xl mb-14">
+        <span class="text-xs uppercase tracking-[0.22em] text-clay font-semibold">Editorial Framework</span>
+        <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-ink mt-2">
+          Three pillars for a <span class="italic text-clay">grounded</span> life.
+        </h2>
+        <p class="text-sm sm:text-base text-ink/75 mt-3 leading-relaxed">
+          Every guide, planner, and Sunday essay published by Muslimah Era blends peer-reviewed cognitive science with timeless Islamic principles.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="rounded-3xl bg-white/60 border border-ink/10 p-7 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-medium tracking-widest text-clay uppercase">01 · Barakah Productivity</span>
+            <h3 class="font-editorial text-xl font-bold text-ink mt-3 mb-3">
+              Prayer-Anchored Time
+            </h3>
+            <p class="text-sm text-ink/75 leading-relaxed">
+              Replacing fragile hourly schedules with natural five-prayer chapters—protecting deep study after Fajr and honoring rest after Isha.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-ink/10 text-xs text-ink/55">
+            Fajr · Dhuhr · Asr · Maghrib · Isha
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-ink text-alabaster p-7 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-medium tracking-widest text-clay uppercase">02 · The Mindful Muslimah</span>
+            <h3 class="font-editorial text-xl font-bold text-alabaster mt-3 mb-3">
+              Ihsan &amp; Tawakkul
+            </h3>
+            <p class="text-sm text-alabaster/80 leading-relaxed">
+              Releasing outcome anxiety and perfectionism. Tying your camel with excellence and sincerity, then leaving the decree to Allah.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-alabaster/15 text-xs text-clay">
+            Sincerity over hustle
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white/60 border border-ink/10 p-7 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-medium tracking-widest text-clay uppercase">03 · Intentional Habits</span>
+            <h3 class="font-editorial text-xl font-bold text-ink mt-3 mb-3">
+              Gentle Discipline
+        
